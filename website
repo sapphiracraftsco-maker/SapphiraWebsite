@@ -1,0 +1,141 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+
+export default function Home() {
+  const [cart, setCart] = useState([]);
+
+  const services = [
+    { title: "Custom Journals", desc: "Personalized hot foil journals.", price: 25.0 },
+    { title: "Business Cards", desc: "Custom designed & printed cards.", price: 50.0 },
+    { title: "3D NFC Tags", desc: "Interactive NFC-enabled tags.", price: 15.0 },
+    { title: "Photo Magnets", desc: "Personalized fridge magnets.", price: 10.0 },
+    { title: "Resin Jewelry", desc: "Handmade resin pieces.", price: 30.0 },
+    { title: "Candles & Soap", desc: "Hand-poured artisan gifts.", price: 20.0 },
+  ];
+
+  const addToCart = (item) => {
+    setCart([...cart, item]);
+  };
+
+  const removeFromCart = (index) => {
+    const newCart = [...cart];
+    newCart.splice(index, 1);
+    setCart(newCart);
+  };
+
+  const subtotal = cart.reduce((acc, item) => acc + item.price, 0);
+  const shipping = subtotal > 50 ? 0 : 5;
+  const total = subtotal + shipping;
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Hero */}
+      <section className="text-center py-16 bg-gradient-to-r from-purple-500 to-pink-500 text-white">
+        <h1 className="text-4xl font-bold mb-4">Sapphira Crafts & Co.</h1>
+        <p className="text-lg max-w-xl mx-auto">Handcrafted journals, custom designs, resin art, candles, engraving, wedding favors & more.</p>
+      </section>
+
+      {/* Services */}
+      <section className="py-12 px-6 max-w-6xl mx-auto">
+        <h2 className="text-2xl font-semibold mb-6 text-center">Shop Our Creations</h2>
+        <div className="grid md:grid-cols-3 gap-6">
+          {services.map((s, i) => (
+            <motion.div
+              key={i}
+              whileHover={{ scale: 1.03 }}
+              className="shadow-lg rounded-2xl bg-white p-4"
+            >
+              <Card>
+                <CardContent className="p-4 text-center">
+                  <h3 className="text-lg font-semibold mb-2">{s.title}</h3>
+                  <p className="text-gray-600 mb-3">{s.desc}</p>
+                  <p className="text-xl font-bold mb-4">${s.price.toFixed(2)}</p>
+                  <Button onClick={() => addToCart(s)} className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+                    Add to Cart
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* Cart */}
+      <section className="py-12 px-6 max-w-4xl mx-auto">
+        <h2 className="text-2xl font-semibold mb-6 text-center">Your Cart</h2>
+        {cart.length === 0 ? (
+          <p className="text-center text-gray-600">Your cart is empty.</p>
+        ) : (
+          <div className="bg-white shadow-lg rounded-2xl p-6">
+            {cart.map((item, index) => (
+              <div key={index} className="flex justify-between items-center border-b py-2">
+                <span>{item.title}</span>
+                <span>${item.price.toFixed(2)}</span>
+                <Button
+                  onClick={() => removeFromCart(index)}
+                  className="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded"
+                >
+                  Remove
+                </Button>
+              </div>
+            ))}
+            <div className="flex justify-between mt-4">
+              <span>Subtotal:</span>
+              <span>${subtotal.toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between mt-2">
+              <span>Shipping:</span>
+              <span>${shipping.toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between font-bold mt-4 text-lg">
+              <span>Total:</span>
+              <span>${total.toFixed(2)}</span>
+            </div>
+
+            {/* PayPal Smart Buttons */}
+            <div id="paypal-button-container" className="mt-6"></div>
+          </div>
+        )}
+      </section>
+
+      {/* Contact */}
+      <section className="py-12 px-6 text-center bg-gray-100">
+        <h2 className="text-2xl font-semibold mb-4">Contact Us</h2>
+        <p className="text-gray-700 mb-2">Email: hello@sapphiracrafts.com</p>
+        <p className="text-gray-700">Instagram: @sapphiracrafts</p>
+      </section>
+
+      {/* Footer */}
+      <footer className="py-6 text-center bg-gray-800 text-gray-200">
+        <p>© {new Date().getFullYear()} Sapphira Crafts & Co. All rights reserved.</p>
+      </footer>
+
+      {/* Load PayPal Smart Buttons Script */}
+      <script src="https://www.paypal.com/sdk/js?client-id=YOUR_PAYPAL_CLIENT_ID&currency=USD"></script>
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `
+            paypal.Buttons({
+              createOrder: function(data, actions) {
+                return actions.order.create({
+                  purchase_units: [{
+                    amount: {
+                      value: '${total.toFixed(2)}'
+                    }
+                  }]
+                });
+              },
+              onApprove: function(data, actions) {
+                return actions.order.capture().then(function(details) {
+                  alert('Transaction completed by ' + details.payer.name.given_name);
+                });
+              }
+            }).render('#paypal-button-container');
+          `,
+        }}
+      />
+    </div>
+  );
+}
